@@ -1,0 +1,33 @@
+import { QdrantClient } from "@qdrant/js-client-rest";
+import "dotenv/config";
+
+const client = new QdrantClient({
+  url: process.env.QDRANT_HOST,
+  apiKey: process.env.QDRANT_API_KEY,
+});
+
+const queryText = "handbag";
+
+async function main() {
+  const results = await client.query("products", {
+    query: {
+      text: queryText,
+      model: "qdrant/clip-vit-b-32-vision",
+    },
+    with_payload: true,
+    limit: 5,
+  });
+
+  for (const result of results.points) {
+    console.log(`Item: ${result.payload?.item_name || "N/A"}`);
+    console.log(`Score: ${result.score}`);
+    console.log(`Description: ${result.payload?.description || "N/A"}`);
+    console.log(`Price: ${result.payload?.price || "N/A"}`);
+    console.log("---");
+  }
+}
+
+main().catch((error) => {
+  console.error("Error querying Qdrant:", error);
+  process.exit(1);
+});
