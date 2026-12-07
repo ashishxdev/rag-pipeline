@@ -1,5 +1,7 @@
 import { QdrantClient } from "@qdrant/js-client-rest";
 import "dotenv/config";
+import { randomUUID } from "node:crypto";
+import { VECTOR_DIMENSION } from "./config.js";
 
 const qdrant = new QdrantClient({
     url: process.env.QDRANT_HOST,
@@ -10,13 +12,13 @@ const { exists } = await qdrant.collectionExists("peoples");
 
 if (!exists) {
     await qdrant.createCollection("peoples", {
-        vectors: { size: 768, distance: "Cosine" },
+        vectors: { size: VECTOR_DIMENSION, distance: "Cosine" },
     });
 }
 
 export async function storeEmbeddings(filePath, chunks, embeddings) {
     const points = chunks.map((chunk, index) => ({
-        id: index + 1,
+        id: randomUUID(),
         vector: embeddings[index],
         payload: {
             text: chunk,

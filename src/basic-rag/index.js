@@ -3,9 +3,13 @@ import { loadDocument } from "./loadDocument.js";
 import { createEmbeddings } from "./createEmbeddings.js";
 import { storeEmbeddings } from "./storeEmbeddings.js";
 
-const filePath = "./src/docs/sam.txt"
+await indexDocuments("./src/docs/dario.txt");
+await indexDocuments("./src/docs/elon.txt");
+await indexDocuments("./src/docs/sam.txt");
 
-const data = await loadDocument(filePath);
-const chunks = chunkDocument(data);
-const embeddings = await createEmbeddings(chunks);
-await storeEmbeddings(filePath, chunks, embeddings);
+async function indexDocuments(filePath) {
+    const data = await loadDocument(filePath);
+    const chunks = chunkDocument(data);
+    const embeddings = await createEmbeddings(chunks);
+    await storeEmbeddings(filePath, chunks, embeddings);
+}

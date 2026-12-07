@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import "dotenv/config"
+import { EMBEDDING_MODEL, VECTOR_DIMENSION } from "./config.js";
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GEN_API_KEY,
@@ -7,11 +8,11 @@ const ai = new GoogleGenAI({
 
 export async function createEmbeddings(chunks) {
     const response = await ai.models.embedContent({
-        model: "gemini-embedding-001",
+        model: EMBEDDING_MODEL,
         contents: chunks,
         config: {
             taskType: "RETRIEVAL_DOCUMENT",
-            outputDimensionality: 768,
+            outputDimensionality: VECTOR_DIMENSION,
         },
     })
     return response.embeddings.map((item) => item.values);
