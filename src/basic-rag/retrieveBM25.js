@@ -14,8 +14,14 @@ export async function retrieveBM25(query) {
     for (const filePath of DOCUMENT_PATHS) {
         const paragraphs = chunkDocument(await loadDocument(filePath));
         for (const [index, text] of paragraphs.entries()) {
+            const tokens = tokenizeText(text);
+            const termFreqs = new Map();
+            for (const token of tokens) {
+                termFreqs.set(token, (termFreqs.get(token) ?? 0) + 1);
+            }
             chunks.push({
-                tokens: tokenizeText(text),
+                tokens,
+                termFreqs,
                 payload: {
                     text,
                     filePath,
@@ -25,12 +31,13 @@ export async function retrieveBM25(query) {
         }
     }
 
-    // For each query term - Query = "Refund recorded courses"
-    const queryTerms = tokenizeText(query);
+    // For each unique query term - Query = "Refund recorded courses"
+    const queryTerms = [...new Set(tokenizeText(query))];
     const N = chunks.length;
+    if (N === 0 || queryTerms.length === 0) return [];
 
     const termWeights = queryTerms.map((term) => {
-        const df = chunks.filter(({ tokens }) => tokens.includes(term)).length;
+        const df = chunks.filter(({ termFreqs }) => termFreqs.has(term)).length;
         const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
 
         return { term, idf };
@@ -40,17 +47,19 @@ export async function retrieveBM25(query) {
     const totalTokens = chunks.reduce((sum, chunk) =>
         sum + chunk.tokens.length, 0
     );
+    if (totalTokens === 0) return [];
 
     const avgdl = totalTokens / N;
     const k1 = 1.2;
     const b = 0.75;
 
-    const storedChunks = chunks.map(({ payload, tokens }) => {
+    const storedChunks = chunks.map(({ payload, tokens, termFreqs }) => {
         let score = 0;
+        const d = tokens.length;
+        const lengthNorm = 1 - b + b * (d / avgdl);
         for (const { term, idf } of termWeights) {
-            const tf = tokens.filter((token) => token === term).length;
-            const d = tokens.length;
-            const lengthNorm = 1 - b + b * (d / avgdl);
+            const tf = termFreqs.get(term) ?? 0;
+            if (tf === 0) continue;
             score += (idf * (tf * (k1 + 1))) / (tf + k1 * lengthNorm);
         }
         return { payload, score };
@@ -61,5 +70,3 @@ export async function retrieveBM25(query) {
         .sort((a, b) => b.score - a.score)
         .slice(0, 3);
 }
-
-retrieveBM25("sam high school altman musk baidu Riccardo");

@@ -6,12 +6,14 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GEN_API_KEY,
 })
 
-export async function createEmbeddings(chunks) {
+export async function createEmbeddings(contents, taskType = "RETRIEVAL_DOCUMENT") {
+    if (!contents?.length) return [];
+
     const response = await ai.models.embedContent({
         model: EMBEDDING_MODEL,
-        contents: chunks,
+        contents,
         config: {
-            taskType: "RETRIEVAL_DOCUMENT",
+            taskType,
             outputDimensionality: VECTOR_DIMENSION,
         },
     })

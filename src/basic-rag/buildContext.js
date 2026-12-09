@@ -1,8 +1,8 @@
-export async function buildContext(chunks) {
+export function buildContext(chunks) {
     return chunks
         .map((chunk, index) => {
             const { filePath, paragraphIndex, text } = chunk.payload;
-            return `File: ${filePath} - Paragraph: ${paragraphIndex + 1} - Content: ${text}`;
+            return `File: ${filePath} - Paragraph: ${paragraphIndex} - Content: ${text}`;
         })
         .join("\n\n")
 }

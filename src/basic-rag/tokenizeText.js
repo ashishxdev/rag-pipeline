@@ -17,7 +17,7 @@ export function tokenizeText(text) {
     const filteredTokens = rawTokens.filter(
         (token) => token.length > 1 && !STOP_WORDS.has(token)
     );
-    return [...new Set(filteredTokens)];
+    return filteredTokens;
 }
 
 // Example usage:
